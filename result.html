@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .result-hero { text-align:center; padding:2.5rem 1.5rem; position:relative; overflow:hidden; }
+    .result-hero::before { content:""; position:absolute; inset:-40%; background: radial-gradient(circle, rgba(27,107,99,0.18), transparent 60%), radial-gradient(circle at 70% 30%, rgba(212,160,23,0.18), transparent 55%); animation: floatBlob 12s ease-in-out infinite; z-index:0; }
+    .result-hero > * { position:relative; z-index:1; }
+    .overall-number { font-size: clamp(4rem, 10vw, 7rem); font-weight: 900; line-height:1; margin:.25rem 0; background: linear-gradient(135deg, var(--secondary), var(--primary)); -webkit-background-clip:text; background-clip:text; color:transparent; animation: countGlow 2.5s ease-in-out infinite; }
+    .cefr-badge { display:inline-flex; flex-direction:column; align-items:center; gap:.15rem; padding:1rem 1.5rem; border-radius:20px; color:#fff; box-shadow: var(--shadow-lg); margin-top:.5rem; transform: scale(0.9); opacity:0; transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .6s; }
+    .cefr-badge.show { transform: scale(1); opacity:1; }
+    .cefr-code { font-size:2rem; font-weight:900; letter-spacing:1px; }
+    .cefr-level { font-weight:700; font-size:1.05rem; }
+    .section-cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-top:1.5rem; }
+    .sec-card { padding:1.25rem; border:1px solid var(--border); border-radius:16px; background:var(--bg-alt); }
+    .sec-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; }
+    .sec-band { font-size:1.8rem; font-weight:800; }
+    .bar { height:10px; background:var(--border); border-radius:999px; overflow:hidden; margin:.5rem 0 .25rem; }
+    .bar > span { display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg, var(--secondary), var(--accent)); transition: width 1.2s cubic-bezier(.2,.7,.2,1); }
+    .donut-row { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-top:1rem; }
+    .donut { display:flex; flex-direction:column; align-items:center; gap:.5rem; padding:1rem; border:1px solid var(--border); border-radius:14px; background:var(--bg-alt); }
+    .donut svg { width:120px; height:120px; transform: rotate(-90deg); }
+    .donut circle { fill:none; stroke-width:10; }
+    .donut .bg { stroke: var(--border); }
+    .donut .fg { stroke-linecap: round; transition: stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1); }
+    .incomplete-banner { background: rgba(244,162,97,0.15); border:1px solid rgba(244,162,97,0.4); color:#7a5a12; padding:.75rem 1rem; border-radius:12px; margin-bottom:1rem; font-weight:600; }
+    [data-theme="dark"] .incomplete-banner { color:#f4d35e; }
+    .profile-summary { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:.75rem; margin-top:1rem; }
+    .pitem { padding:.6rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-alt); }
+    .pitem .lbl { font-size:.8rem; color:var(--text-muted); }
+    .pitem .val { font-weight:700; }
+    @media print { .result-hero::before { display:none; } .overall-number { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header no-print">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="result_title">Natijangiz</span></div>
+    <div class="header-actions">
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container" style="max-width:1000px;">
+      <div id="incompleteBanner" class="incomplete-banner animate-in" style="display:none;">⚠ <span data-i18n="incomplete">To'liq bo'lmagan exam</span> — <span id="incompleteNote"></span></div>
+
+      <section class="card result-hero page-transition" id="hero">
+        <p class="muted" id="candidateName" style="font-weight:600;"></p>
+        <h1 class="page-title" data-i18n="overall_band" style="margin-bottom:0;">Umumiy band</h1>
+        <div class="overall-number" id="overallNum">0.0</div>
+        <div id="cefrBadge" class="cefr-badge">
+          <div class="cefr-code" id="cefrCode">-</div>
+          <div class="cefr-level" id="cefrLevel">-</div>
+        </div>
+        <p id="cefrDesc" class="muted" style="max-width:640px;margin:1rem auto 0;"></p>
+        <p class="muted" id="resultDate" style="margin-top:.5rem;font-size:.9rem;"></p>
+      </section>
+
+      <section class="card" style="margin-top:1.25rem;">
+        <h2 style="margin-bottom:.25rem">Band Scores</h2>
+        <p class="muted" style="margin-bottom:1rem;">Listening · Reading · Writing · Speaking</p>
+        <div class="section-cards" id="sectionCards"></div>
+      </section>
+
+      <section class="card" style="margin-top:1.25rem;" id="donutSection">
+        <h3 style="margin-bottom:.25rem">Listening & Reading</h3>
+        <p class="muted">Correct answers</p>
+        <div class="donut-row" id="donutRow"></div>
+      </section>
+
+      <section class="card" style="margin-top:1.25rem;" id="profileCard">
+        <h3 data-i18n="profile">Profil</h3>
+        <div class="profile-summary" id="profileSummary"></div>
+      </section>
+
+      <div class="section-actions no-print" style="margin-top:1.5rem;">
+        <a href="menu.html" class="btn btn-outline" data-i18n="home">Bosh sahifa</a>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <a href="review.html" class="btn btn-primary"><span data-i18n="review">Javoblarni ko'rish</span><span class="shine"></span></a>
+          <button id="printBtn" class="btn btn-outline" data-i18n="print">Chop etish</button>
+          <button id="newBtn" class="btn btn-ghost" data-i18n="start_new">Yangi boshlash</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/data/listening.js"></script>
+  <script src="js/data/reading.js"></script>
+  <script src="js/data/writing.js"></script>
+  <script src="js/data/speaking.js"></script>
+  <script>
+    (function(){
+      document.addEventListener('DOMContentLoaded', () => {
+        App.initCommon();
+        const profile = App.getProfile();
+        const state = App.ensureState();
+        const data = { listening: window.LISTENING_DATA, reading: window.READING_DATA, writing: window.WRITING_DATA, speaking: window.SPEAKING_DATA };
+        const res = Score.calcAll(state, data);
+        state.result = res; state.finished = true; state.finishedAt = Date.now(); App.setState(state);
+        App.saveHistory({ date: state.finishedAt, overall: res.overall, bands: res.bands, profile: profile ? {firstName:profile.firstName,lastName:profile.lastName} : null });
+
+        render(profile, state, res);
+        window.addEventListener('langchange', ()=>{ I18N.apply(); render(profile, App.ensureState(), res); });
+        document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+        document.getElementById('newBtn').addEventListener('click', ()=>{ App.resetState('full'); App.navigateWithTransition('menu.html'); });
+        if(window.Anim) Anim.confetti(2600);
+      });
+
+      function render(profile, state, res){
+        const lang = I18N.getLang();
+        document.getElementById('candidateName').textContent = profile ? (profile.firstName + ' ' + profile.lastName) : '';
+        document.getElementById('resultDate').textContent = new Date(state.finishedAt || Date.now()).toLocaleString();
+
+        // incomplete
+        const incomplete = res.incomplete;
+        const banner = document.getElementById('incompleteBanner');
+        banner.style.display = incomplete ? 'block' : 'none';
+        if(incomplete){
+          const missing = ['listening','reading','writing','speaking'].filter(k=> state.sections[k].status!=='completed').map(k=> I18N.t(k)).join(', ');
+          document.getElementById('incompleteNote').textContent = missing ? ('0 band: ' + missing) : '';
+        }
+
+        // overall count up
+        const overallEl = document.getElementById('overallNum');
+        overallEl.textContent = '0.0';
+        if(window.Anim) Anim.countUp(overallEl, res.overall, 1600); else overallEl.textContent = res.overall.toFixed(1);
+
+        // CEFR
+        const cefr = res.cefr;
+        const badge = document.getElementById('cefrBadge');
+        badge.style.background = `linear-gradient(135deg, ${cefr.color}, ${shade(cefr.color, -20)})`;
+        document.getElementById('cefrCode').textContent = cefr.code;
+        document.getElementById('cefrLevel').textContent = lang==='uz' ? cefr.levelUz : cefr.levelEn;
+        document.getElementById('cefrDesc').textContent = lang==='uz' ? cefr.descUz : cefr.descEn;
+        setTimeout(()=> badge.classList.add('show'), 350);
+
+        // sections
+        const names = {listening:I18N.t('listening'), reading:I18N.t('reading'), writing:I18N.t('writing'), speaking:I18N.t('speaking')};
+        const icons = {listening:'🎧', reading:'📖', writing:'✍️', speaking:'🎙️'};
+        const cards = document.getElementById('sectionCards');
+        cards.innerHTML = ['listening','reading','writing','speaking'].map((k,idx)=>{
+          const sec = res.sections[k];
+          const st = state.sections[k].status;
+          const stLabel = st==='completed'? I18N.t('completed') : st==='in_progress'? I18N.t('in_progress') : I18N.t('not_started');
+          let detail = '';
+          if((k==='listening'||k==='reading') && sec.total){ detail = `<span class="muted">${sec.raw}/${sec.total} ${I18N.t('correct')}</span>`; }
+          if(k==='writing'){ const w = state.sections.writing.words||{task1:0,task2:0}; detail = `<span class="muted">${(w.task1||0)+(w.task2||0)} ${I18N.t('words')}</span>`; }
+          if(k==='speaking'){ detail = `<span class="muted">${I18N.t('ai_assess')}</span>`; }
+          return `<div class="sec-card animate-in" style="animation-delay:${idx*0.08}s">
+            <div class="sec-head"><div style="font-weight:700">${icons[k]} ${names[k]}</div><span class="tag ${st!=='completed'?'tag-red':''}">${stLabel}</span></div>
+            <div class="sec-band">${(sec.band||0).toFixed(1)}</div>
+            <div class="bar"><span data-bar="${k}" style="width:0"></span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.85rem;">${detail}<span class="muted">/ 9.0</span></div>
+          </div>`;
+        }).join('');
+        setTimeout(()=>{
+          ['listening','reading','writing','speaking'].forEach(k=>{
+            const el = document.querySelector(`[data-bar="${k}"]`);
+            if(el) el.style.width = ((res.sections[k].band||0)/9*100) + '%';
+          });
+        }, 150);
+
+        // donuts for L/R
+        const donutRow = document.getElementById('donutRow');
+        const lr = ['listening','reading'].filter(k=> res.sections[k].total);
+        donutRow.innerHTML = lr.map(k=>{
+          const sec = res.sections[k]; const pct = sec.total? Math.round(sec.raw/sec.total*100):0;
+          const circ = 2*Math.PI*45; const offset = circ * (1 - pct/100);
+          const color = k==='listening' ? 'var(--secondary)' : 'var(--success)';
+          return `<div class="donut animate-in"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"></circle><circle class="fg" cx="50" cy="50" r="45" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" data-donut="${k}" data-offset="${offset}"></circle></svg><div style="font-weight:800;font-size:1.3rem">${pct}%</div><div class="muted">${names[k]} (${sec.raw}/${sec.total})</div></div>`;
+        }).join('');
+        setTimeout(()=>{
+          document.querySelectorAll('[data-donut]').forEach(c=>{ c.style.strokeDashoffset = c.getAttribute('data-offset'); });
+        }, 200);
+
+        // profile
+        if(profile){
+          const fields = [
+            [I18N.t('first_name')+' '+I18N.t('last_name'), profile.firstName+' '+profile.lastName],
+            [I18N.t('phone'), profile.phone],
+            [I18N.t('age'), profile.age],
+            [I18N.t('gender'), profile.gender==='male'?I18N.t('male'): profile.gender==='female'?I18N.t('female'): '-'],
+            [I18N.t('location'), profile.location]
+          ];
+          document.getElementById('profileSummary').innerHTML = fields.map(f=>`<div class="pitem"><div class="lbl">${f[0]}</div><div class="val">${f[1]||'-'}</div></div>`).join('');
+        }
+      }
+
+      function shade(hex, percent){
+        // hex like #rrggbb
+        let num = parseInt(hex.replace('#',''),16), amt = Math.round(2.55*percent),
+            R=(num>>16)+amt, G=(num>>8&0x00FF)+amt, B=(num&0x0000FF)+amt;
+        return '#'+(0x1000000 + (clamp(R)<<16) + (clamp(G)<<8) + clamp(B)).toString(16).slice(1);
+        function clamp(v){ return Math.max(0,Math.min(255,v)); }
+      }
+    })();
+  </script>
+</body>
+</html>

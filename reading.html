@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .passage-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+    .ptab{padding:.5rem .9rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-alt);cursor:pointer;font-weight:600;color:var(--text-muted)}
+    .ptab.active{background:rgba(27,107,99,0.1);color:var(--secondary);border-color:rgba(27,107,99,0.3)}
+    .passage-text{white-space:pre-wrap; line-height:1.8; font-size:1rem;}
+    .passage-text p{margin-bottom:.8rem}
+    @media (max-width:900px){ .reading-split{grid-template-columns:1fr !important;} }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="reading">Reading</span></div>
+    <div class="header-actions" style="gap:.75rem;">
+      <div class="timer-wrap"><div id="timerRing"></div></div>
+      <button id="finishBtn" class="btn btn-danger btn-sm" data-i18n="finish_section">Bo'limni tugatish</button>
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon"></button>
+    </div>
+  </header>
+
+  <main class="page" style="padding-top:calc(var(--header-h) + 1rem);">
+    <div class="container" style="max-width:1400px;">
+      <div class="card" style="margin-bottom:1rem; padding:1rem 1.25rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div class="passage-tabs" id="passageTabs" style="margin:0"></div>
+          <div class="q-nav" id="qNavTop"></div>
+        </div>
+      </div>
+      <div class="split reading-split" style="grid-template-columns: 1.1fr 1fr;">
+        <div class="pane" id="passagePane">
+          <h2 id="passageTitle" style="margin-bottom:1rem"></h2>
+          <div id="passageText" class="passage-text"></div>
+        </div>
+        <div class="pane" id="questionsPane">
+          <div id="questionsWrap"></div>
+          <div class="section-actions">
+            <button id="prevPass" class="btn btn-outline" data-i18n="prev">Oldingi</button>
+            <button id="nextPass" class="btn btn-primary"><span data-i18n="next">Keyingi</span><span class="shine"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="finishModal">
+    <div class="modal animate-scale">
+      <h3 data-i18n="confirm_finish">Examni yakunlamoqchimisiz?</h3>
+      <p class="muted" data-i18n="confirm_desc">Boshlanmagan bo'limlar 0 band deb hisoblanadi.</p>
+      <ul id="finishStatusList" style="list-style:none; margin-top:1rem;"></ul>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="finishCancel" data-i18n="cancel">Bekor qilish</button>
+        <button class="btn btn-danger" id="finishOk" data-i18n="yes_finish">Ha, tugatish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/data/reading.js"></script>
+  <script>
+    (function(){
+      const data = window.READING_DATA; window.TEST_DATA = window.TEST_DATA || {}; window.TEST_DATA.reading = data;
+      let currentPass = 0, timer;
+      document.addEventListener('DOMContentLoaded', ()=>{
+        App.initCommon(); App.requireProfile();
+        const state = App.ensureState(); state.sections.reading.status='in_progress'; state.current='reading'; App.setState(state);
+        const remaining = state.sections.reading.timeLeft || data.durationMin*60;
+        timer = new Timer.Countdown({ seconds: remaining, section:'reading', ringEl: document.getElementById('timerRing'), onEnd: ()=>{ App.toast(I18N.t('time_up')); completeSection(true); } });
+        timer.start();
+        renderTabs(); renderPassage(0); renderNav();
+        document.getElementById('prevPass').addEventListener('click', ()=>{ if(currentPass>0) renderPassage(currentPass-1); });
+        document.getElementById('nextPass').addEventListener('click', ()=>{ if(currentPass < data.passages.length-1) renderPassage(currentPass+1); else completeSection(false); });
+        document.getElementById('finishBtn').addEventListener('click', ()=> App.showFinishModal(()=> finishExam()));
+        window.addEventListener('langchange', ()=>{ renderTabs(); renderPassage(currentPass); renderNav(); I18N.apply(); });
+      });
+
+      function renderTabs(){
+        const lang = I18N.getLang();
+        document.getElementById('passageTabs').innerHTML = data.passages.map((p,i)=>`<button class="ptab ${i===currentPass?'active':''}" data-i="${i}">${I18N.t('part')} ${i+1}</button>`).join('');
+        document.querySelectorAll('.ptab').forEach(b=> b.addEventListener('click', ()=> renderPassage(Number(b.dataset.i))));
+      }
+      function renderPassage(i){
+        currentPass = i; const p = data.passages[i]; const lang = I18N.getLang();
+        document.getElementById('passageTitle').textContent = p.title[lang] || p.title.en;
+        document.getElementById('passageText').innerHTML = p.text.split('\n\n').map(x=>`<p>${x.replace(/\n/g,'<br>')}</p>`).join('');
+        const s = App.ensureState();
+        const wrap = document.getElementById('questionsWrap');
+        wrap.innerHTML = `<h3 style="margin-bottom:1rem">${p.title[lang]||p.title.en} — ${I18N.t('questions')}</h3>` + p.questions.map(q=>renderQuestion(q, s.sections.reading.answers[q.id])).join('');
+        bindQuestions();
+        renderTabs(); renderNav();
+        document.getElementById('prevPass').disabled = i===0;
+        document.getElementById('nextPass').querySelector('span').textContent = i===data.passages.length-1 ? I18N.t('finish_section') : I18N.t('next');
+        document.getElementById('passagePane').scrollTop = 0; document.getElementById('questionsPane').scrollTop = 0;
+      }
+      function renderQuestion(q,val){
+        const lang = I18N.getLang(); const text = q.text[lang] || q.text.en; const s = App.ensureState();
+        const flagged = (s.sections.reading.flagged||[]).includes(q.id);
+        let body='';
+        if(q.type==='fill'){
+          body = `<div class="q-line"><label>${q.num}. ${text}<br><input class="fill-input" style="margin-top:.4rem;max-width:100%;width:100%" type="text" data-qid="${q.id}" value="${val?String(val).replace(/"/g,'&quot;'):''}"></label></div>`;
+        } else {
+          body = `<div class="question-title">${q.num}. ${text}</div><div class="options">` + q.options.map(opt=>{
+            let letter;
+            if(q.type === 'tfng' || q.type === 'ynng') { letter = opt.trim(); }
+            else { letter = (opt.match(/^([A-Z])\./) ? opt.match(/^([A-Z])\./)[1] : opt).trim(); }
+            const checked = String(val)===String(letter) ? 'checked' : '';
+            return `<label class="option ${checked?'selected':''}"><input type="radio" name="${q.id}" value="${letter.replace(/"/g,'&quot;')}" data-qid="${q.id}" ${checked}> <span>${opt}</span></label>`;
+          }).join('') + `</div>`;
+        }
+        return `<div class="question-card" id="qcard-${q.id}">${body}<div style="margin-top:.5rem;display:flex;justify-content:flex-end"><button class="btn btn-ghost btn-sm flag-btn" data-qid="${q.id}">⚑ ${flagged?I18N.t('unflag'):I18N.t('flag')}</button></div></div>`;
+      }
+      function bindQuestions(){
+        document.querySelectorAll('#questionsWrap [data-qid]').forEach(el=>{
+          el.addEventListener('change', onAnswer); el.addEventListener('input', onAnswer);
+        });
+        document.querySelectorAll('.flag-btn').forEach(btn=> btn.addEventListener('click', toggleFlag));
+      }
+      function onAnswer(e){
+        const el=e.target, qid=el.getAttribute('data-qid'); if(!qid) return; let val=el.value;
+        if(el.type==='radio'){ el.closest('.options').querySelectorAll('.option').forEach(o=>o.classList.remove('selected')); el.closest('.option').classList.add('selected'); }
+        const s=App.ensureState(); s.sections.reading.answers[qid]=val; App.setState(s); renderNav();
+      }
+      function toggleFlag(e){
+        const qid=e.currentTarget.getAttribute('data-qid'); const s=App.ensureState(); const f=s.sections.reading.flagged||[]; const idx=f.indexOf(qid);
+        if(idx>=0) f.splice(idx,1); else f.push(qid); s.sections.reading.flagged=f; App.setState(s); renderPassage(currentPass);
+      }
+      function renderNav(){
+        const s=App.ensureState();
+        const nav=document.getElementById('qNavTop');
+        nav.innerHTML = data.questions.map(q=>{
+          const ans=s.sections.reading.answers[q.id]; const flagged=(s.sections.reading.flagged||[]).includes(q.id);
+          const cls='q-dot'+(ans?' answered':'')+(flagged?' flagged':'')+(q.passageId===data.passages[currentPass].id?' current':'');
+          return `<div class="${cls}" data-goto="${q.passageId}">${q.num}</div>`;
+        }).join('');
+        nav.querySelectorAll('.q-dot').forEach(d=> d.addEventListener('click', ()=>{ const pid=Number(d.dataset.goto); const idx=data.passages.findIndex(p=>p.id===pid); if(idx>=0) renderPassage(idx); }));
+      }
+      function computeAndSave(){
+        const s=App.ensureState(); let correct=0;
+        data.questions.forEach(q=>{ if(Score.isCorrect(s.sections.reading.answers[q.id], q)) correct++; });
+        s.sections.reading.score=correct; s.sections.reading.band=Score.bandFromRaw(correct, data.total); s.sections.reading.status='completed'; App.setState(s);
+      }
+      function completeSection(){ timer&&timer.stop(); computeAndSave(); const s=App.ensureState(); if(s.mode==='full'){ const next=App.nextSection('reading'); if(next){ s.sections[next].status='in_progress'; s.current=next; App.setState(s); App.navigateWithTransition(next+'.html'); } else App.navigateWithTransition('result.html'); } else App.navigateWithTransition('result.html'); }
+      function finishExam(){ timer&&timer.stop(); computeAndSave(); App.navigateWithTransition('result.html'); }
+    })();
+  </script>
+</body>
+</html>

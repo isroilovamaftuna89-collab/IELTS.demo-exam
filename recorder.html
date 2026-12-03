@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Recorder — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .recorder-hero { text-align:center; padding:2rem 1.5rem; }
+    .mic-big { width:110px; height:110px; border-radius:50%; border:none; background: linear-gradient(135deg, var(--secondary), var(--primary)); color:#fff; font-size:2.4rem; cursor:pointer; position:relative; box-shadow: 0 12px 30px rgba(27,107,99,0.3); transition: transform .2s, box-shadow .3s; }
+    .mic-big:hover { transform: scale(1.04); box-shadow: 0 16px 40px rgba(212,160,23,0.35); }
+    .mic-big.recording { background: linear-gradient(135deg, #e76f51, #e76f51); animation: pulse 1s infinite; }
+    .mic-big::after { content:""; position:absolute; inset:-10px; border-radius:50%; border:2px solid rgba(42,157,143,0.0); transition:.3s; }
+    .mic-big.recording::after { border-color: rgba(230,57,70,0.5); animation: pulseRing 1.4s ease-out infinite; }
+    .wave-canvas { width:100%; height:90px; border-radius:12px; background: var(--bg-alt); border:1px solid var(--border); display:block; }
+    .rec-time { font-size:2rem; font-weight:800; font-variant-numeric: tabular-nums; margin:.5rem 0; }
+    .rec-list { display:grid; gap:.75rem; margin-top:1rem; }
+    .rec-item { display:grid; grid-template-columns: 1fr auto; gap:.75rem; align-items:center; padding:1rem; border:1px solid var(--border); border-radius:14px; background:var(--bg-alt); }
+    .rec-meta { min-width:0; }
+    .rec-name { font-weight:700; margin-bottom:.15rem; word-break:break-word; }
+    .rec-sub { color:var(--text-muted); font-size:.85rem; }
+    .rec-actions { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:flex-end; }
+    .rec-item audio { width:100%; margin-top:.5rem; height:36px; }
+    .env-banner { padding:.75rem 1rem; border-radius:12px; margin-bottom:1rem; font-weight:600; border:1px solid rgba(244,162,97,0.4); background:rgba(244,162,97,0.12); color:#7a5a12; }
+    [data-theme="dark"] .env-banner { color:#f4d35e; }
+    .env-banner.err { border-color: rgba(230,57,70,0.4); background: rgba(230,57,70,0.1); color:#9a3412; }
+    [data-theme="dark"] .env-banner.err { color:#e9b949; }
+    @media (max-width:640px){ .rec-item { grid-template-columns: 1fr; } .rec-actions { justify-content:flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="voice_recorder">Ovoz yozgich</span></div>
+    <div class="header-actions">
+      <a href="menu.html" class="btn btn-ghost btn-sm" data-i18n="back">Orqaga</a>
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container" style="max-width:900px;">
+      <div class="card page-transition recorder-hero">
+        <div id="envBanner" class="env-banner" style="display:none; text-align:left;"></div>
+        <h1 class="page-title" data-i18n="voice_recorder">Ovoz yozgich</h1>
+        <p class="muted" data-i18n="recorder_desc">Mikrofon orqali ovoz yozing, tinglang va yuklab oling</p>
+
+        <div style="margin:1.25rem 0;">
+          <button id="micBtn" class="mic-big" aria-label="Record">🎙️</button>
+        </div>
+        <div class="rec-time" id="recTime">00:00</div>
+        <div style="display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <span class="tag" id="recStatus" data-i18n="tap_to_record">Yozish uchun bosing</span>
+        </div>
+        <canvas id="waveCanvas" class="wave-canvas" height="90"></canvas>
+
+        <div style="margin-top:1.25rem; text-align:left;">
+          <div class="form-group" style="max-width:420px;">
+            <label class="form-label" for="recName" data-i18n="recording_name">Yozuv nomi (ixtiyoriy)</label>
+            <input id="recName" class="input" type="text" placeholder="My speaking practice">
+          </div>
+          <p class="muted" style="font-size:.85rem;margin-top:.5rem" data-i18n="recorder_hint">Yozuvlar brauzeringizda (IndexedDB) saqlanadi va qayta kirganda ham qoladi.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.25rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <h2 style="margin:0" data-i18n="saved_recordings">Saqlangan yozuvlar</h2>
+          <button id="refreshList" class="btn btn-outline btn-sm" data-i18n="refresh">Yangilash</button>
+        </div>
+        <div id="recList" class="rec-list"></div>
+        <p id="emptyList" class="muted" style="margin-top:1rem; display:none;" data-i18n="no_recordings">Hozircha yozuvlar yo'q</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/mic.js"></script>
+  <script src="js/recorder.js"></script>
+</body>
+</html>

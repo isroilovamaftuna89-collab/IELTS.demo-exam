@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .task-block{margin-bottom:1.25rem}
+    .chart-box{background:var(--bg-alt);border:1px solid var(--border);border-radius:12px;padding:1rem;margin:1rem 0}
+    .word-counter{font-weight:700;color:var(--secondary)}
+    .word-counter.low{color:var(--danger)}
+    .textarea{min-height:240px;resize:vertical;line-height:1.7}
+    .ai-panel{margin-top:1rem;padding:1rem;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(27,107,99,0.06),rgba(212,160,23,0.06))}
+    .ai-head{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start;flex-wrap:wrap}
+    .ai-criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin-top:.75rem}
+    .ai-crit{padding:.65rem .75rem;border:1px solid var(--border);border-radius:10px;background:var(--card-solid)}
+    .ai-crit .k{font-size:.82rem;color:var(--text-muted)} .ai-crit .v{font-size:1.25rem;font-weight:800}
+    .ai-feedback{margin:.75rem 0 0 1.1rem;color:var(--text)} .ai-feedback li{margin:.25rem 0}
+    .ai-status{font-size:.9rem;color:var(--text-muted);margin-top:.5rem}
+    .ai-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .6rem;border-radius:999px;background:rgba(27,107,99,.12);color:var(--secondary);font-weight:700;font-size:.8rem}
+    .task-tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+    .ttab{padding:.5rem .9rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-alt);cursor:pointer;font-weight:600;color:var(--text-muted)}
+    .ttab.active{background:rgba(212,160,23,0.1);color:var(--primary);border-color:rgba(212,160,23,0.3)}
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="writing">Writing</span></div>
+    <div class="header-actions" style="gap:.75rem;">
+      <div class="timer-wrap"><div id="timerRing"></div></div>
+      <button id="finishBtn" class="btn btn-danger btn-sm" data-i18n="finish_section">Bo'limni tugatish</button>
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-transition">
+        <div class="task-tabs">
+          <button class="ttab active" data-task="1" id="tab1"><span data-i18n="task1">1-topshiriq</span></button>
+          <button class="ttab" data-task="2" id="tab2"><span data-i18n="task2">2-topshiriq</span></button>
+        </div>
+
+        <div id="task1" class="task-block card">
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <h2 data-i18n="task1">1-topshiriq</h2>
+              <p class="muted" id="t1tips"></p>
+            </div>
+            <div class="tag tag-red">20 min · ≥150 <span data-i18n="words">so'z</span></div>
+          </div>
+          <p id="t1prompt" style="margin:1rem 0;font-weight:500"></p>
+          <div class="chart-box"><svg id="task1Chart" viewBox="0 0 600 280" width="100%" height="auto" aria-label="Chart"></svg></div>
+          <div class="form-group">
+            <textarea id="t1text" class="textarea input" data-i18n-placeholder="write_here" placeholder="Bu yerga yozing..."></textarea>
+            <div style="display:flex;justify-content:space-between;margin-top:.4rem;font-size:.9rem;">
+              <span class="muted"><span data-i18n="word_count">So'zlar soni</span>: <span id="t1count" class="word-counter low">0</span> / 150</span>
+              <span class="muted" id="t1save"></span>
+            </div>
+          </div>
+          <div class="ai-panel" id="t1aiPanel">
+            <div class="ai-head">
+              <div>
+                <div class="ai-badge">AI</div>
+                <h4 style="margin:.35rem 0 0" data-i18n="ai_assess">AI baholash</h4>
+                <p class="muted" style="margin:.2rem 0 0;font-size:.9rem" data-i18n="ai_assess_desc">AI javobingizni IELTS mezonlari bo'yicha tekshiradi.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="t1gradeBtn" data-i18n="ai_grade_btn">AI bilan baholash</button>
+            </div>
+            <div class="ai-status" id="t1aiStatus"></div>
+            <div class="ai-criteria" id="t1aiCriteria"></div>
+            <ul class="ai-feedback" id="t1aiFeedback"></ul>
+          </div>
+        </div>
+
+        <div id="task2" class="task-block card" style="display:none;">
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <h2 data-i18n="task2">2-topshiriq</h2>
+              <p class="muted" id="t2tips"></p>
+            </div>
+            <div class="tag tag-red">40 min · ≥250 <span data-i18n="words">so'z</span></div>
+          </div>
+          <p id="t2prompt" style="margin:1rem 0;font-weight:500; font-size:1.05rem;"></p>
+          <div class="form-group">
+            <textarea id="t2text" class="textarea input" style="min-height:320px" data-i18n-placeholder="write_here" placeholder="Bu yerga yozing..."></textarea>
+            <div style="display:flex;justify-content:space-between;margin-top:.4rem;font-size:.9rem;">
+              <span class="muted"><span data-i18n="word_count">So'zlar soni</span>: <span id="t2count" class="word-counter low">0</span> / 250</span>
+              <span class="muted" id="t2save"></span>
+            </div>
+          </div>
+          <div class="ai-panel" id="t2aiPanel">
+            <div class="ai-head">
+              <div>
+                <div class="ai-badge">AI</div>
+                <h4 style="margin:.35rem 0 0" data-i18n="ai_assess">AI baholash</h4>
+                <p class="muted" style="margin:.2rem 0 0;font-size:.9rem" data-i18n="ai_assess_desc">AI javobingizni IELTS mezonlari bo'yicha tekshiradi.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="t2gradeBtn" data-i18n="ai_grade_btn">AI bilan baholash</button>
+            </div>
+            <div class="ai-status" id="t2aiStatus"></div>
+            <div class="ai-criteria" id="t2aiCriteria"></div>
+            <ul class="ai-feedback" id="t2aiFeedback"></ul>
+          </div>
+        </div>
+
+        <div class="section-actions">
+          <a href="menu.html" class="btn btn-outline" data-i18n="back">Orqaga</a>
+          <button id="nextTaskBtn" class="btn btn-primary"><span data-i18n="next">Keyingi</span><span class="shine"></span></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="finishModal">
+    <div class="modal animate-scale">
+      <h3 data-i18n="confirm_finish">Examni yakunlamoqchimisiz?</h3>
+      <p class="muted" data-i18n="confirm_desc">Boshlanmagan bo'limlar 0 band deb hisoblanadi.</p>
+      <ul id="finishStatusList" style="list-style:none; margin-top:1rem;"></ul>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="finishCancel" data-i18n="cancel">Bekor qilish</button>
+        <button class="btn btn-danger" id="finishOk" data-i18n="yes_finish">Ha, tugatish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/ai-grader.js"></script>
+  <script src="js/data/writing.js"></script>
+  <script>
+    (function(){
+      const data = window.WRITING_DATA; let timer, current=1, autosaveInterval;
+      document.addEventListener('DOMContentLoaded', ()=>{
+        App.initCommon(); App.requireProfile();
+        const s = App.ensureState(); s.sections.writing.status='in_progress'; s.current='writing'; App.setState(s);
+        const remaining = s.sections.writing.timeLeft || data.durationMin*60;
+        timer = new Timer.Countdown({ seconds: remaining, section:'writing', ringEl: document.getElementById('timerRing'), onEnd: ()=>{ App.toast(I18N.t('time_up')); completeSection(true); } });
+        timer.start();
+        render(); bind();
+        autosaveInterval = setInterval(saveAll, 10000);
+        window.addEventListener('langchange', ()=>{ renderText(); I18N.apply(); });
+      });
+      function countWords(t){ return (t||'').trim().split(/\s+/).filter(Boolean).length; }
+      function render(){
+        renderText();
+        drawChart();
+        const s = App.ensureState();
+        document.getElementById('t1text').value = (s.sections.writing.answers||{}).task1 || '';
+        document.getElementById('t2text').value = (s.sections.writing.answers||{}).task2 || '';
+        updateCounts();
+        renderAIResults();
+      }
+      function renderText(){
+        const lang = I18N.getLang();
+        document.getElementById('t1prompt').textContent = data.task1.prompt[lang] || data.task1.prompt.en;
+        document.getElementById('t2prompt').textContent = data.task2.prompt[lang] || data.task2.prompt.en;
+        document.getElementById('t1tips').textContent = data.task1.tips[lang] || data.task1.tips.en;
+        document.getElementById('t2tips').textContent = data.task2.tips[lang] || data.task2.tips.en;
+      }
+      function drawChart(){
+        const svg = document.getElementById('task1Chart'); const c = data.task1.chart;
+        const w=600,h=280,padL=50,padB=40,padT=20,padR=20;
+        const plotW=w-padL-padR, plotH=h-padT-padB;
+        const max = 70;
+        const groupW = plotW / c.categories.length; const barW = groupW*0.28;
+        let out = `<rect x="0" y="0" width="${w}" height="${h}" fill="transparent"/>`;
+        out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="var(--border)" stroke-width="1.5"/>`;
+        out += `<line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="var(--border)" stroke-width="1.5"/>`;
+        for(let y=0;y<=60;y+=10){ const yy = h-padB - (y/max)*plotH; out += `<line x1="${padL}" y1="${yy}" x2="${w-padR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="4 4" opacity="0.6"/>`; out += `<text x="${padL-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${y}</text>`; }
+        c.categories.forEach((cat,i)=>{
+          const gx = padL + i*groupW + groupW/2;
+          c.series.forEach((s,si)=>{
+            const val = s.values[i]; const bh = (val/max)*plotH; const x = gx + (si-0.5)*(barW+8) - barW/2; const y = h-padB-bh;
+            out += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${s.color}" opacity="0.9"><animate attributeName="height" from="0" to="${bh}" dur="0.8s" fill="freeze"/><animate attributeName="y" from="${h-padB}" to="${y}" dur="0.8s" fill="freeze"/></rect>`;
+            out += `<text x="${x+barW/2}" y="${y-5}" text-anchor="middle" font-size="11" fill="var(--text)">${val}%</text>`;
+          });
+          out += `<text x="${gx}" y="${h-padB+18}" text-anchor="middle" font-size="12" fill="var(--text)">${cat}</text>`;
+        });
+        c.series.forEach((s,i)=>{ const lx = padL + i*120; out += `<rect x="${lx}" y="4" width="14" height="14" rx="3" fill="${s.color}"/> <text x="${lx+20}" y="15" font-size="12" fill="var(--text)">${s.name}</text>`; });
+        svg.innerHTML = out;
+      }
+      function bind(){
+        document.getElementById('tab1').addEventListener('click', ()=>showTask(1));
+        document.getElementById('tab2').addEventListener('click', ()=>showTask(2));
+        document.getElementById('nextTaskBtn').addEventListener('click', ()=>{ if(current===1) showTask(2); else completeSection(false); });
+        document.getElementById('finishBtn').addEventListener('click', ()=>{ saveAll(); App.showFinishModal(()=>finishExam()); });
+        ['t1text','t2text'].forEach(id=> document.getElementById(id).addEventListener('input', ()=>{ updateCounts(); saveAll(); }));
+        document.getElementById('t1gradeBtn').addEventListener('click', ()=>gradeTask('task1'));
+        document.getElementById('t2gradeBtn').addEventListener('click', ()=>gradeTask('task2'));
+        window.addEventListener('beforeunload', saveAll);
+      }
+      function showTask(n){
+        current=n; document.getElementById('task1').style.display = n===1?'block':'none'; document.getElementById('task2').style.display = n===2?'block':'none';
+        document.getElementById('tab1').classList.toggle('active', n===1); document.getElementById('tab2').classList.toggle('active', n===2);
+        document.getElementById('nextTaskBtn').querySelector('span').textContent = n===1? I18N.t('next') : I18N.t('finish_section');
+      }
+      function updateCounts(){
+        const w1 = countWords(document.getElementById('t1text').value); const w2 = countWords(document.getElementById('t2text').value);
+        const c1=document.getElementById('t1count'), c2=document.getElementById('t2count');
+        c1.textContent=w1; c2.textContent=w2; c1.classList.toggle('low', w1<150); c2.classList.toggle('low', w2<250);
+      }
+      function saveAll(){
+        const s = App.ensureState();
+        s.sections.writing.answers = { task1: document.getElementById('t1text').value, task2: document.getElementById('t2text').value };
+        s.sections.writing.words = { task1: countWords(s.sections.writing.answers.task1), task2: countWords(s.sections.writing.answers.task2) };
+        s.sections.writing.meta = s.sections.writing.meta || {};
+        App.setState(s);
+        const t = new Date().toLocaleTimeString();
+        document.getElementById('t1save').textContent = '✓ ' + t; document.getElementById('t2save').textContent = '✓ ' + t;
+      }
+      async function gradeTask(taskKey){
+        saveAll();
+        const s = App.ensureState();
+        const text = (s.sections.writing.answers||{})[taskKey] || '';
+        const btn = document.getElementById(taskKey==='task1'?'t1gradeBtn':'t2gradeBtn');
+        const status = document.getElementById(taskKey==='task1'?'t1aiStatus':'t2aiStatus');
+        btn.disabled = true;
+        status.textContent = I18N.t('ai_grading') || 'AI baholamoqda...';
+        await new Promise(r=>setTimeout(r, 450));
+        const result = taskKey==='task1' ? AIGrader.gradeWritingTask1(text) : AIGrader.gradeWritingTask2(text);
+        s.sections.writing.meta = s.sections.writing.meta || {};
+        s.sections.writing.meta.ai = s.sections.writing.meta.ai || {};
+        s.sections.writing.meta.ai[taskKey] = result;
+        // keep legacy shape for safety
+        s.sections.writing.meta[taskKey] = result.criteria;
+        s.sections.writing.band = Score.writingBand((s.sections.writing.meta.ai.task1||{}).criteria||s.sections.writing.meta.task1||{}, (s.sections.writing.meta.ai.task2||{}).criteria||s.sections.writing.meta.task2||{});
+        App.setState(s);
+        btn.disabled = false;
+        status.textContent = (I18N.t('ai_graded_at')||'Baholandi: ') + new Date().toLocaleTimeString();
+        renderAIResults();
+        App.toast(I18N.t('ai_grade_done') || 'AI baholash tayyor');
+      }
+      function renderAIResults(){
+        const s = App.ensureState();
+        const lang = I18N.getLang();
+        const meta = s.sections.writing.meta || {};
+        const ai = meta.ai || {};
+        renderTaskAI('task1', ai.task1, data.criteria.task1, lang);
+        renderTaskAI('task2', ai.task2, data.criteria.task2, lang);
+      }
+      function renderTaskAI(taskKey, result, critDefs, lang){
+        const prefix = taskKey==='task1'?'t1':'t2';
+        const critEl = document.getElementById(prefix+'aiCriteria');
+        const fbEl = document.getElementById(prefix+'aiFeedback');
+        const status = document.getElementById(prefix+'aiStatus');
+        if(!result){
+          critEl.innerHTML = critDefs.map(c=>`<div class="ai-crit"><div class="k">${escapeHtml(c[lang]||c.en)}</div><div class="v">—</div></div>`).join('');
+          fbEl.innerHTML = `<li class="muted">${escapeHtml(I18N.t('ai_not_graded')||'Hali baholanmagan. Tugmani bosing.')}</li>`;
+          status.textContent = '';
+          return;
+        }
+        critEl.innerHTML = critDefs.map(c=>`<div class="ai-crit"><div class="k">${escapeHtml(c[lang]||c.en)}</div><div class="v">${Number((result.criteria||{})[c.key]||0).toFixed(1)}</div></div>`).join('');
+        fbEl.innerHTML = (result.feedback||[]).map(f=>`<li>${escapeHtml((f&& (f[lang]||f.en)) || '')}</li>`).join('');
+        status.textContent = (I18N.t('ai_graded_at')||'Baholandi: ') + new Date((result.gradedAt)||Date.now()).toLocaleTimeString();
+      }
+      function ensureGradedAt(){
+        const s=App.ensureState(); const ai=(s.sections.writing.meta||{}).ai||{};
+        ['task1','task2'].forEach(k=>{ if(ai[k] && !ai[k].gradedAt){ ai[k].gradedAt = Date.now(); }});
+        if(s.sections.writing.meta && s.sections.writing.meta.ai) App.setState(s);
+      }
+      function computeAndSave(){
+        saveAll(); ensureGradedAt();
+        const s = App.ensureState(); const ai=(s.sections.writing.meta||{}).ai||{};
+        // if not graded, grade automatically on finish to satisfy "AI grades" requirement
+        if(!ai.task1) ai.task1 = AIGrader.gradeWritingTask1((s.sections.writing.answers||{}).task1||'');
+        if(!ai.task2) ai.task2 = AIGrader.gradeWritingTask2((s.sections.writing.answers||{}).task2||'');
+        ai.task1.gradedAt = ai.task1.gradedAt || Date.now(); ai.task2.gradedAt = ai.task2.gradedAt || Date.now();
+        s.sections.writing.meta.ai = ai;
+        s.sections.writing.meta.task1 = ai.task1.criteria; s.sections.writing.meta.task2 = ai.task2.criteria;
+        const band = Score.writingBand(ai.task1.criteria, ai.task2.criteria);
+        s.sections.writing.band = band; s.sections.writing.status='completed'; App.setState(s);
+        renderAIResults();
+      }
+      function completeSection(){
+        timer&&timer.stop(); clearInterval(autosaveInterval); computeAndSave(); const s=App.ensureState();
+        if(s.mode==='full'){ const next=App.nextSection('writing'); if(next){ s.sections[next].status='in_progress'; s.current=next; App.setState(s); App.navigateWithTransition(next+'.html'); } else App.navigateWithTransition('result.html'); }
+        else App.navigateWithTransition('result.html');
+      }
+      function finishExam(){ timer&&timer.stop(); clearInterval(autosaveInterval); computeAndSave(); App.navigateWithTransition('result.html'); }
+      function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IELTS.DEMO-EXAM — Real Exam Simulator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="bg-pattern"></div>
+
+  <main class="page-center splash-main" style="flex-direction:column; text-align:center; position:relative; overflow:hidden;">
+    <div class="splash-orbs" aria-hidden="true">
+      <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span><span class="orb o5"></span>
+    </div>
+    <div class="card glass-border animate-scale splash-card" style="max-width:760px; width:100%; padding:3rem 2rem; z-index:2;">
+      <div class="brand" style="justify-content:center; margin-bottom:1rem; font-size:1.4rem;">
+        <div class="brand-mark pulse-glow" style="width:56px;height:56px;"><img src="img/logo.svg" alt="IELTS.DEMO-EXAM logo" style="width:100%;height:100%;object-fit:contain;padding:2px;"></div>
+        <span data-i18n="brand">IELTS.DEMO-EXAM</span>
+      </div>
+      <div class="animate-in delay-1" style="margin:0 auto .75rem; max-width:380px;">
+        <img src="img/logo.svg" alt="IELTS.DEMO-EXAM" style="width:100%;height:auto;filter:drop-shadow(0 12px 28px rgba(0,0,0,.25));">
+      </div>
+      <h1 class="page-title gradient-text animate-in delay-2 shimmer-text" style="margin-bottom:.5rem;" data-i18n="splash_sub">Haqiqiy formatdagi IELTS imtihon simulyatori</h1>
+      <p class="muted animate-in delay-3" style="margin-bottom:1rem;">Listening · Reading · Writing · Speaking — Academic</p>
+
+      <div id="profileWelcome" class="profile-welcome animate-in delay-4" style="display:none; margin: .25rem auto 1.25rem; max-width:520px;"></div>
+
+      <div class="animate-in delay-4" style="display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.5rem;">
+        <span class="tag">UZ / EN</span>
+        <span class="tag tag-red">Band 0-9</span>
+        <span class="tag">CEFR A1–C2</span>
+        <span class="tag">HTTPS Mic Ready</span>
+      </div>
+      <div class="animate-in delay-5" id="splashActions" style="display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap;">
+        <button id="startBtn" class="btn btn-primary" style="min-width:190px; font-size:1.05rem; padding:.95rem 1.7rem;">
+          <span data-i18n="splash_start">Boshlash</span><span class="shine"></span>
+        </button>
+      </div>
+      <div style="margin-top:1.75rem; display:flex; justify-content:center; gap:.5rem;" class="animate-in delay-6">
+        <button id="langToggleSplash" class="btn btn-outline btn-sm"><span class="lang-toggle-label">UZ</span></button>
+        <button id="themeToggleSplash" class="btn btn-outline btn-sm btn-icon" title="Theme"></button>
+      </div>
+    </div>
+    <p class="muted animate-in delay-7" style="margin-top:1.25rem; font-size:.85rem; z-index:2;">Demo simulator · Not affiliated with British Council / IDP / Cambridge</p>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      App.initTheme(); I18N.apply(); App.initCursor();
+      const themeBtn = document.getElementById('themeToggleSplash');
+      const updateThemeIcon = () => {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.innerHTML = dark
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      };
+      updateThemeIcon();
+      themeBtn.addEventListener('click', ()=>{ App.toggleTheme(); updateThemeIcon(); });
+      document.getElementById('langToggleSplash').addEventListener('click', ()=>{ I18N.toggle(); renderWelcome(); });
+
+      function renderWelcome(){
+        const profile = App.getProfile();
+        const box = document.getElementById('profileWelcome');
+        const actions = document.getElementById('splashActions');
+        const lang = I18N.getLang();
+        if(profile){
+          box.style.display = 'block';
+          const cont = lang==='uz' ? 'Davom etish' : 'Continue';
+          const change = lang==='uz' ? 'Profilni o\'zgartirish' : 'Edit profile';
+          const hello = (I18N.t('welcome')||'Welcome') + ', <strong>' + profile.firstName + ' ' + (profile.lastName||'') + '</strong>';
+          box.innerHTML = `<div class="saved-profile-card"><div style="font-size:1.05rem;margin-bottom:.35rem;">👋 ${hello}</div><div class="muted" style="font-size:.9rem;">${lang==='uz' ? 'Profil saqlangan — qayta kirishda avtomatik taniladi (email so\'ralmaydi).' : 'Profile saved — automatically recognized on return (no email required).'}</div></div>`;
+          actions.innerHTML = `
+            <button id="continueBtn" class="btn btn-primary" style="min-width:190px; font-size:1.05rem; padding:.95rem 1.7rem;"><span>${cont}</span><span class="shine"></span></button>
+            <a href="profile.html" class="btn btn-outline" style="min-width:170px;">${change}</a>
+          `;
+          document.getElementById('continueBtn').addEventListener('click', (e)=>{ App.ripple(e); setTimeout(()=> App.navigateWithTransition('menu.html'), 220); });
+        } else {
+          box.style.display = 'none';
+          actions.innerHTML = `<button id="startBtn" class="btn btn-primary" style="min-width:190px; font-size:1.05rem; padding:.95rem 1.7rem;"><span data-i18n="splash_start">${I18N.t('splash_start')}</span><span class="shine"></span></button>`;
+          document.getElementById('startBtn').addEventListener('click', (e)=>{ App.ripple(e); setTimeout(()=> App.navigateWithTransition('profile.html'), 220); });
+        }
+      }
+      renderWelcome();
+    });
+  </script>
+</body>
+</html>

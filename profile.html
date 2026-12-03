@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="brand">IELTS.DEMO-EXAM</span></div>
+    <div class="header-actions">
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon" title="Theme"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container" style="max-width:760px;">
+      <div class="card glass-border page-transition">
+        <h1 class="page-title" data-i18n="profile_title">Shaxsiy ma'lumotlar</h1>
+        <p class="page-subtitle" data-i18n="profile_sub">Testni boshlashdan oldin ma'lumotlaringizni kiriting</p>
+
+        <form id="profileForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="firstName" data-i18n="first_name">Ism</label>
+              <input class="input" id="firstName" name="firstName" type="text" autocomplete="given-name" required>
+              <span class="error-msg" data-error-for="firstName"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName" data-i18n="last_name">Familiya</label>
+              <input class="input" id="lastName" name="lastName" type="text" autocomplete="family-name" required>
+              <span class="error-msg" data-error-for="lastName"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone" data-i18n="phone">Telefon raqami</label>
+              <input class="input" id="phone" name="phone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67" required>
+              <span class="error-msg" data-error-for="phone"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="gender">Jins</label>
+              <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="gender" value="male"> <span data-i18n="male">Erkak</span></label>
+                <label class="radio-pill"><input type="radio" name="gender" value="female"> <span data-i18n="female">Ayol</span></label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="age" data-i18n="age">Yosh</label>
+              <input class="input" id="age" name="age" type="number" min="16" max="70" placeholder="18" required>
+              <span class="error-msg" data-error-for="age"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="location" data-i18n="location">Yashash joyi</label>
+              <select class="select" id="location" name="location" required></select>
+              <span class="error-msg" data-error-for="location"></span>
+            </div>
+          </div>
+
+          <div class="section-actions" style="margin-top:2rem;">
+            <a href="index.html" class="btn btn-outline" data-i18n="back">Orqaga</a>
+            <button type="submit" class="btn btn-primary"><span data-i18n="start_test">Testni boshlash</span><span class="shine"></span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

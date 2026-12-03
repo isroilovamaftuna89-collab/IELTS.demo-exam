@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+    .menu-card { padding: 1.5rem; cursor: pointer; transition: transform .2s, box-shadow .3s, border-color .3s; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); backdrop-filter: blur(12px); position: relative; overflow: hidden; }
+    .menu-card:hover { box-shadow: var(--shadow-lg); border-color: rgba(27,107,99,0.3); }
+    .menu-icon { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; margin-bottom: .9rem; color: #fff; }
+    .menu-icon.l { background: linear-gradient(135deg,#1b6b63,#2a9d8f); }
+    .menu-icon.r { background: linear-gradient(135deg,#264653,#2a9d8f); }
+    .menu-icon.w { background: linear-gradient(135deg,#d4a017,#e9b949); }
+    .menu-icon.s { background: linear-gradient(135deg,#6b705c,#1b6b63); }
+    .menu-icon.f { background: linear-gradient(135deg,#1b6b63,#d4a017); }
+    .menu-icon.v { background: linear-gradient(135deg,#e76f51,#e9b949); }
+    .menu-card h3 { margin-bottom: .35rem; font-size: 1.2rem; }
+    .menu-card p { color: var(--text-muted); font-size: .95rem; }
+    .status-pill { position: absolute; top: 1rem; right: 1rem; font-size: .75rem; padding: .2rem .55rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-alt); color: var(--text-muted); }
+    .full-card { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.25rem; padding: 1.75rem; }
+    @media (max-width: 640px){ .full-card { grid-template-columns: 1fr; text-align: center; } .full-card .menu-icon { margin: 0 auto .5rem; } }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="brand">IELTS.DEMO-EXAM</span></div>
+    <div class="header-actions">
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon" title="Theme"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-transition">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+          <div>
+            <p class="muted" id="welcomeText"></p>
+            <h1 class="page-title" data-i18n="menu_title">Test bo'limini tanlang</h1>
+            <p class="page-subtitle" style="margin-bottom:0" data-i18n="menu_sub">Bo'limni alohida yoki to'liq test sifatida yeching</p>
+          </div>
+          <a href="profile.html" class="btn btn-outline btn-sm"><span data-i18n="edit">Tahrirlash</span> <span data-i18n="profile">Profil</span></a>
+        </div>
+
+        <div class="menu-grid reveal-stagger visible">
+          <div class="menu-card tilt full-card" id="fullTestCard" data-action="full">
+            <div class="menu-icon f">★</div>
+            <div>
+              <h3 data-i18n="full_test">To'liq test (4 bo'lim)</h3>
+              <p data-i18n="full_test_desc">Listening, Reading, Writing, Speaking ketma-ket</p>
+            </div>
+            <div><span class="btn btn-primary"><span data-i18n="start_test">Boshlash</span><span class="shine"></span></span></div>
+          </div>
+
+          <div class="menu-card tilt" data-section="listening">
+            <span class="status-pill" id="st-listening"></span>
+            <div class="menu-icon l">🎧</div>
+            <h3 data-i18n="listening">Listening</h3>
+            <p data-i18n="listening_desc">4 qism, 30 daqiqa. Audio tinglash va savollarga javob.</p>
+          </div>
+          <div class="menu-card tilt" data-section="reading">
+            <span class="status-pill" id="st-reading"></span>
+            <div class="menu-icon r">📖</div>
+            <h3 data-i18n="reading">Reading</h3>
+            <p data-i18n="reading_desc">3 akademik matn, 60 daqiqa. Matn asosida savollar.</p>
+          </div>
+          <div class="menu-card tilt" data-section="writing">
+            <span class="status-pill" id="st-writing"></span>
+            <div class="menu-icon w">✍️</div>
+            <h3 data-i18n="writing">Writing</h3>
+            <p data-i18n="writing_desc">2 topshiriq, 60 daqiqa. Grafik tahlili va esse.</p>
+          </div>
+          <div class="menu-card tilt" data-section="speaking">
+            <span class="status-pill" id="st-speaking"></span>
+            <div class="menu-icon s">🎙️</div>
+            <h3 data-i18n="speaking">Speaking</h3>
+            <p data-i18n="speaking_desc">3 qism, 11-14 daqiqa. Savollar va cue card.</p>
+          </div>
+          <div class="menu-card tilt" id="recorderCard">
+            <div class="menu-icon v">⏺</div>
+            <h3 data-i18n="voice_recorder">Ovoz yozgich</h3>
+            <p data-i18n="recorder_desc">Mikrofon orqali ovoz yozing, tinglang va yuklab oling</p>
+          </div>
+        </div>
+
+        <div class="section-actions" style="margin-top:2rem;">
+          <a href="index.html" class="btn btn-outline" data-i18n="home">Bosh sahifa</a>
+          <a href="result.html" class="btn btn-outline" id="viewResultBtn" style="display:none" data-i18n="result_title">Natijangiz</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      App.initCommon();
+      const profile = App.requireProfile();
+      if(!profile) return;
+      const state = App.ensureState();
+      const welcome = document.getElementById('welcomeText');
+      welcome.textContent = (I18N.t('welcome') || 'Welcome') + ', ' + profile.firstName + ' ' + profile.lastName;
+
+      function statusLabel(st){
+        if(st==='completed') return I18N.t('completed');
+        if(st==='in_progress') return I18N.t('in_progress');
+        return I18N.t('not_started');
+      }
+      function refresh(){
+        I18N.apply();
+        welcome.textContent = (I18N.t('welcome') || 'Welcome') + ', ' + profile.firstName + ' ' + profile.lastName;
+        const s = App.ensureState();
+        ['listening','reading','writing','speaking'].forEach(k=>{
+          const el = document.getElementById('st-'+k);
+          if(el){ el.textContent = statusLabel(s.sections[k].status); }
+        });
+        const any = ['listening','reading','writing','speaking'].some(k=> s.sections[k].status!=='not_started');
+        document.getElementById('viewResultBtn').style.display = any ? 'inline-flex' : 'none';
+      }
+      refresh();
+      window.addEventListener('langchange', refresh);
+
+      function startFull(){
+        if(!App.getState()) App.resetState('full');
+        const s = App.ensureState(); s.mode='full'; s.current='listening'; s.sections.listening.status='in_progress'; App.setState(s);
+        App.navigateWithTransition('listening.html');
+      }
+      function startSection(sec){
+        const s = App.ensureState(); s.mode='single'; s.current=sec; if(s.sections[sec].status==='not_started') s.sections[sec].status='in_progress'; App.setState(s);
+        App.navigateWithTransition(sec + '.html');
+      }
+      document.getElementById('fullTestCard').addEventListener('click', startFull);
+      document.querySelectorAll('[data-section]').forEach(c=> c.addEventListener('click', ()=> startSection(c.getAttribute('data-section'))));
+      document.getElementById('recorderCard').addEventListener('click', ()=> App.navigateWithTransition('recorder.html'));
+      if(window.Anim) Anim.initTilt('.tilt');
+    });
+  </script>
+</body>
+</html>

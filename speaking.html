@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speaking — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .part-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+    .ptab{padding:.5rem .9rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-alt);cursor:pointer;font-weight:600;color:var(--text-muted)}
+    .ptab.active{background:rgba(124,58,237,0.12);color:#6b705c;border-color:rgba(124,58,237,0.35)}
+    .env-banner{padding:.75rem 1rem;border-radius:12px;margin-bottom:1rem;font-weight:600;border:1px solid rgba(244,162,97,0.4);background:rgba(244,162,97,0.12);color:#7a5a12}
+    [data-theme="dark"] .env-banner{color:#f4d35e}
+    .chat-wrap{display:flex;flex-direction:column;gap:1rem;max-height:62vh;overflow:auto;padding-right:.25rem}
+    .msg{display:flex;gap:.75rem;align-items:flex-start;animation:fadeUp .45s ease both}
+    .msg.user{flex-direction:row-reverse}
+    .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 42px;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+    .avatar.examiner{background:linear-gradient(135deg,var(--secondary),#6b705c)}
+    .avatar.cand{background:linear-gradient(135deg,var(--primary),#e9b949)}
+    .bubble{max-width:min(720px,100%);padding:.85rem 1rem;border-radius:16px;border:1px solid var(--border);background:var(--bg-alt);position:relative}
+    .msg.user .bubble{background:linear-gradient(135deg,rgba(27,107,99,0.08),rgba(212,160,23,0.06));border-color:rgba(27,107,99,0.18)}
+    .bubble .meta{font-size:.8rem;color:var(--text-muted);margin-bottom:.25rem;font-weight:700}
+    .bubble .text{line-height:1.7}
+    .play-line{display:inline-flex;align-items:center;gap:.4rem;margin-top:.5rem}
+    .cue-card{background:linear-gradient(135deg, rgba(27,107,99,0.08), rgba(212,160,23,0.08));border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin:.5rem 0}
+    .cue-card h3{margin-bottom:.5rem}
+    .cue-card ul{margin:.5rem 0 0 1.2rem}
+    .answer-panel{margin-top:1rem;padding-top:1rem;border-top:1px dashed var(--border)}
+    .answer-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+    .rec-row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+    .mic-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--secondary),var(--primary));color:#fff;border:none;cursor:pointer;font-size:1.15rem;box-shadow:0 8px 18px rgba(27,107,99,.25);transition:transform .2s}
+    .mic-btn:hover{transform:scale(1.05)}
+    .mic-btn.recording{background:linear-gradient(135deg,#e76f51,#e76f51);animation:pulse 1s infinite}
+    .wave-sm{flex:1;min-width:180px;height:44px;border-radius:10px;background:var(--card-solid);border:1px solid var(--border)}
+    .rec-timer{font-weight:800;font-variant-numeric:tabular-nums;min-width:52px}
+    .timer-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .7rem;border-radius:999px;background:var(--bg-alt);border:1px solid var(--border);font-weight:600}
+    .rec-list{display:grid;gap:.5rem;margin-top:.6rem}
+    .rec-item{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.5rem .6rem;border:1px solid var(--border);border-radius:10px;background:var(--card-solid)}
+    .rec-item audio{height:34px;max-width:220px}
+    .rec-item .name{font-weight:600;font-size:.9rem}
+    .ai-panel{margin-top:1rem;padding:1rem;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(27,107,99,0.06),rgba(212,160,23,0.06))}
+    .ai-head{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start;flex-wrap:wrap}
+    .ai-criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;margin-top:.75rem}
+    .ai-crit{padding:.65rem .75rem;border:1px solid var(--border);border-radius:10px;background:var(--card-solid)}
+    .ai-crit .k{font-size:.82rem;color:var(--text-muted)} .ai-crit .v{font-size:1.25rem;font-weight:800}
+    .ai-feedback{margin:.75rem 0 0 1.1rem} .ai-feedback li{margin:.25rem 0}
+    .ai-status{font-size:.9rem;color:var(--text-muted);margin-top:.5rem}
+    .ai-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .6rem;border-radius:999px;background:rgba(27,107,99,.12);color:var(--secondary);font-weight:700;font-size:.8rem}
+    .speaking-layout{display:grid;grid-template-columns:1.4fr .9fr;gap:1rem;align-items:start}
+    .sticky-side{position:sticky;top:calc(var(--header-h) + 1rem)}
+    .qsel{padding:.35rem .7rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-alt);cursor:pointer;font-weight:600;font-size:.85rem;color:var(--text-muted);transition:all .2s}
+    .qsel.active,.qsel:hover{background:rgba(27,107,99,0.1);color:var(--secondary);border-color:rgba(27,107,99,0.3)}
+    @media (max-width: 980px){ .speaking-layout{grid-template-columns:1fr} .chat-wrap{max-height:none} .sticky-side{position:static} }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="speaking">Speaking</span></div>
+    <div class="header-actions" style="gap:.75rem;">
+      <div class="timer-wrap"><div id="timerRing"></div></div>
+      <button id="finishBtn" class="btn btn-danger btn-sm" data-i18n="finish_section">Bo'limni tugatish</button>
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container" style="max-width:1300px;">
+      <div class="page-transition">
+        <div id="envBanner" class="env-banner" style="display:none;"></div>
+
+        <div class="speaking-layout">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem;">
+              <div>
+                <h2 id="partTitle" style="margin-bottom:.15rem"></h2>
+                <p class="muted" id="partDesc" style="margin:0"></p>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+                <button id="startFlowBtn" class="btn btn-primary btn-sm"><span>▶</span> <span data-i18n="start_speaking">Speakingni boshlash</span><span class="shine"></span></button>
+                <button id="stopVoiceBtn" class="btn btn-outline btn-sm">■ <span data-i18n="stop">To'xtatish</span></button>
+              </div>
+            </div>
+            <div class="part-tabs" id="partTabs"></div>
+            <div class="chat-wrap" id="chatWrap"></div>
+          </div>
+
+          <div class="sticky-side">
+            <div class="card" style="margin-bottom:1rem;">
+              <h3 style="margin-bottom:.5rem" data-i18n="your_turn">Sizning navbatingiz</h3>
+              <div id="qSelector" class="q-select" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem;"></div>
+              <div id="currentPrompt" class="muted" style="margin-bottom:.5rem;font-size:.95rem"></div>
+              <textarea id="answerInput" class="textarea input" style="min-height:120px" data-i18n-placeholder="type_answer" placeholder="Javobingizni yozing..."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.35rem;font-size:.85rem;">
+                <span class="muted" id="saveHint"></span>
+                <button id="saveAnswerBtn" class="btn btn-outline btn-sm" data-i18n="save">Saqlash</button>
+              </div>
+              <div class="rec-row">
+                <button id="micBtn" class="mic-btn" title="Record">🎤</button>
+                <canvas id="waveCanvas" class="wave-sm" height="44"></canvas>
+                <span class="rec-timer" id="recTimer">00:00</span>
+              </div>
+              <div id="recStatus" class="muted" style="margin-top:.35rem;font-size:.85rem"></div>
+              <div class="rec-list" id="recList"></div>
+              <div id="cuePanel" style="display:none;margin-top:.75rem;padding:.75rem;border:1px dashed var(--border);border-radius:12px;background:var(--bg-alt)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                  <strong data-i18n="cue_card">Cue Card</strong>
+                  <span class="timer-badge" id="cueTimerBadge">01:00</span>
+                </div>
+                <div id="cueModeLabel" class="muted" style="margin-top:.25rem;font-size:.9rem"></div>
+                <button id="startCueBtn" class="btn btn-primary btn-sm" style="margin-top:.5rem"><span data-i18n="preparation">Tayyorlanish</span> (1 min)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ai-head">
+                <div>
+                  <div class="ai-badge">AI</div>
+                  <h3 style="margin:.35rem 0 0" data-i18n="ai_assess">AI baholash</h3>
+                  <p class="muted" style="margin:.2rem 0 0;font-size:.9rem" data-i18n="ai_speaking_desc">AI yozma javoblaringiz asosida Speaking mezonlarini baholaydi.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="gradeSpeakingBtn" data-i18n="ai_grade_btn">AI bilan baholash</button>
+              </div>
+              <div class="ai-status" id="speakingAiStatus"></div>
+              <div class="ai-criteria" id="speakingAiCriteria"></div>
+              <ul class="ai-feedback" id="speakingAiFeedback"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-actions">
+          <a href="menu.html" class="btn btn-outline" data-i18n="back">Orqaga</a>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <button id="prevPart" class="btn btn-outline" data-i18n="prev">Oldingi</button>
+            <button id="nextPart" class="btn btn-primary"><span data-i18n="next">Keyingi</span><span class="shine"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="finishModal">
+    <div class="modal animate-scale">
+      <h3 data-i18n="confirm_finish">Examni yakunlamoqchimisiz?</h3>
+      <p class="muted" data-i18n="confirm_desc">Boshlanmagan bo'limlar 0 band deb hisoblanadi.</p>
+      <ul id="finishStatusList" style="list-style:none; margin-top:1rem;"></ul>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="finishCancel" data-i18n="cancel">Bekor qilish</button>
+        <button class="btn btn-danger" id="finishOk" data-i18n="yes_finish">Ha, tugatish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/ai-grader.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/mic.js"></script>
+  <script src="js/data/speaking.js"></script>
+  <script src="js/data/speaking-script.js"></script>
+  <script>
+    (function(){
+      const data = window.SPEAKING_DATA;
+      const script = window.SPEAKING_SCRIPT;
+      let currentPart=0, timer, sectionTimer;
+      let activeQid = null;
+      let recSession = null, recRunning = false;
+      let cueTimer = null, cueMode='idle', cueRemaining=0;
+      let flowRunning = false, flowAbort = false;
+
+      document.addEventListener('DOMContentLoaded', async ()=>{
+        App.initCommon();
+        const profile = App.requireProfile(); if(!profile) return;
+        const s = App.ensureState(); s.sections.speaking.status='in_progress'; s.current='speaking'; App.setState(s);
+        const remaining = s.sections.speaking.timeLeft || 14*60;
+        sectionTimer = new Timer.Countdown({ seconds: remaining, section:'speaking', ringEl: document.getElementById('timerRing'), onEnd: ()=>{ App.toast(I18N.t('time_up')); completeSection(true); } });
+        sectionTimer.start();
+        checkEnv();
+        renderTabs(); renderPart(0); renderSpeakingAI();
+        bindGlobal();
+        window.addEventListener('langchange', ()=>{ I18N.apply(); renderTabs(); renderPart(currentPart,true); renderSpeakingAI(); });
+        window.addEventListener('beforeunload', ()=>{ saveCurrentAnswer(); });
+      });
+
+      function profile(){ return App.getProfile() || {firstName:'Candidate', lastName:''}; }
+      function fullName(){ const p=profile(); return (p.firstName + ' ' + (p.lastName||'')).trim(); }
+      function firstName(){ return (profile().firstName||'Candidate'); }
+
+      function checkEnv(){
+        const env = MicKit.envMessage(I18N.getLang());
+        const b = document.getElementById('envBanner');
+        if(!env.ok){ b.style.display='block'; b.textContent = '⚠ ' + env.msg + ' ' + (I18N.t('mic_note')||''); }
+        else b.style.display='none';
+      }
+
+      function renderTabs(){
+        const lang = I18N.getLang();
+        document.getElementById('partTabs').innerHTML = data.parts.map((p,i)=>`<button class="ptab ${i===currentPart?'active':''}" data-i="${i}">${p.title[lang]||p.title.en}</button>`).join('');
+        document.querySelectorAll('.ptab').forEach(b=> b.addEventListener('click', ()=> switchPart(Number(b.dataset.i))));
+      }
+      function switchPart(i){ saveCurrentAnswer(); stopCueTimer(); stopRecIfAny(); renderPart(i); }
+
+      function renderPart(i, keepChat){
+        currentPart=i;
+        const lang = I18N.getLang(); const part = data.parts[i];
+        document.getElementById('partTitle').textContent = part.title[lang]||part.title.en;
+        document.getElementById('partDesc').textContent = part.description[lang]||part.description.en;
+        renderTabs();
+        if(!keepChat) buildChatForPart(part);
+        setupAnswerPanel(part);
+        document.getElementById('prevPart').disabled = i===0;
+        document.getElementById('nextPart').querySelector('span').textContent = i===data.parts.length-1 ? I18N.t('finish_section') : I18N.t('next');
+      }
+
+      function clearChat(){ document.getElementById('chatWrap').innerHTML=''; }
+      function addExaminerMsg(text, opts={}){
+        const wrap = document.getElementById('chatWrap');
+        const id = 'm'+Math.random().toString(36).slice(2);
+        const div = document.createElement('div'); div.className='msg examiner';
+        div.innerHTML = `<div class="avatar examiner">S</div><div class="bubble"><div class="meta">${escapeHtml(script.examinerName)} · ${I18N.t('examiner')||'Examiner'}</div><div class="text">${escapeHtml(text)}</div><div class="play-line"><button class="btn btn-ghost btn-sm" data-play="${id}" title="Play">▶ ${I18N.t('listen_examiner')||'Listen'}</button></div></div>`;
+        wrap.appendChild(div); wrap.scrollTop = wrap.scrollHeight;
+        const btn = div.querySelector('[data-play]');
+        const speakFn = async ()=>{ try{ await SpeechKit.speak(text,{lang:script.voiceLang, rate:script.rate}); }catch(e){} };
+        btn.addEventListener('click', speakFn);
+        if(opts.autoPlay){ speakFn(); }
+        return {el:div, speak:speakFn, text};
+      }
+      function addUserNote(text){
+        const wrap = document.getElementById('chatWrap');
+        const p=profile(); const ini = (p.firstName||'U').charAt(0).toUpperCase();
+        const div=document.createElement('div'); div.className='msg user';
+        div.innerHTML = `<div class="avatar cand">${escapeHtml(ini)}</div><div class="bubble"><div class="meta">${escapeHtml(fullName())}</div><div class="text">${escapeHtml(text||'')}</div></div>`;
+        wrap.appendChild(div); wrap.scrollTop = wrap.scrollHeight;
+      }
+
+      function buildChatForPart(part){
+        clearChat();
+        const lang=I18N.getLang();
+        const fn = firstName();
+        if(part.id===1){
+          addExaminerMsg(typeof script.part1Intro === 'function' ? script.part1Intro(fn) : script.part1Intro);
+          addExaminerMsg(typeof script.part1Confirm === 'function' ? script.part1Confirm(fullName()) : script.part1Confirm);
+          part.questions.forEach((q,idx)=>{
+            const qt = q.text[lang]||q.text.en;
+            addExaminerMsg(qt);
+          });
+        } else if(part.id===2){
+          addExaminerMsg(typeof script.part2Intro === 'function' ? script.part2Intro(fn) : script.part2Intro);
+          const topic = part.cueCard.topic[lang]||part.cueCard.topic.en;
+          addExaminerMsg(typeof script.part2Cue === 'function' ? script.part2Cue(topic) : script.part2Cue);
+          // cue card visual
+          const wrap=document.getElementById('chatWrap');
+          const card=document.createElement('div'); card.className='msg examiner';
+          const bullets=(part.cueCard.bullets[lang]||part.cueCard.bullets.en).map(b=>`<li>${escapeHtml(b)}</li>`).join('');
+          card.innerHTML=`<div class="avatar examiner">S</div><div class="bubble" style="width:100%"><div class="meta">${I18N.t('cue_card')}</div><div class="cue-card" style="margin:0"><h3>${escapeHtml(topic)}</h3><ul>${bullets}</ul></div></div>`;
+          wrap.appendChild(card);
+        } else if(part.id===3){
+          addExaminerMsg(typeof script.part3Intro === 'function' ? script.part3Intro(fn) : script.part3Intro);
+          part.questions.forEach(q=>{ addExaminerMsg(q.text[lang]||q.text.en); });
+        }
+      }
+
+      function getPartQuestionIds(part){
+        if(part.id===2) return ['S_CUE'];
+        return part.questions.map(q=>q.id);
+      }
+      function setupAnswerPanel(part){
+        const qids = getPartQuestionIds(part);
+        if(!activeQid || !qids.includes(activeQid)) activeQid = qids[0];
+        renderQSelector(part, qids);
+        updateAnswerPanel(part);
+      }
+      function renderQSelector(part, qids){
+        const sel = document.getElementById('qSelector');
+        if(!sel) return;
+        if(qids.length <= 1){ sel.innerHTML=''; sel.style.display='none'; return; }
+        sel.style.display='flex';
+        sel.innerHTML = qids.map((qid, idx)=>{
+          const active = qid===activeQid ? 'active' : '';
+          const label = part.id===2 ? (I18N.t('cue_card')||'Cue Card') : ('Q'+(idx+1));
+          return `<button class="qsel ${active}" data-qsel="${qid}">${label}</button>`;
+        }).join('');
+        sel.querySelectorAll('[data-qsel]').forEach(b=> b.addEventListener('click', ()=>{
+          saveCurrentAnswer();
+          activeQid = b.getAttribute('data-qsel');
+          renderQSelector(part, qids);
+          updateAnswerPanel(part);
+        }));
+      }
+      function currentQuestionText(part, qid){
+        const lang=I18N.getLang();
+        if(part.id===2) return (part.cueCard.topic[lang]||part.cueCard.topic.en);
+        const q = part.questions.find(x=>x.id===qid); return q ? (q.text[lang]||q.text.en) : '';
+      }
+      function updateAnswerPanel(part){
+        const s = App.ensureState();
+        const val = (s.sections.speaking.answers||{})[activeQid] || '';
+        document.getElementById('answerInput').value = val;
+        document.getElementById('currentPrompt').textContent = currentQuestionText(part, activeQid);
+        document.getElementById('cuePanel').style.display = (part.id===2 && activeQid==='S_CUE') ? 'block' : 'none';
+        if(part.id===2){ updateCueBadge(); document.getElementById('cueModeLabel').textContent = cueMode==='prep'? I18N.t('preparation') : cueMode==='speak'? I18N.t('speaking_time') : ''; }
+        loadRecordings(activeQid);
+        MicKit.drawIdleWave(document.getElementById('waveCanvas'));
+        document.getElementById('recTimer').textContent = '00:00';
+        document.getElementById('recStatus').textContent = MicKit.supported ? '' : (I18N.t('mic_note')||'');
+      }
+
+      async function loadRecordings(qid){
+        const list = document.getElementById('recList');
+        const recs = await MicKit.listRecordings(qid);
+        if(!recs.length){ list.innerHTML = `<div class="muted" style="font-size:.85rem">${I18N.t('no_recordings')||'No recordings yet'}</div>`; return; }
+        list.innerHTML = recs.map(r=>`<div class="rec-item"><div style="flex:1;min-width:180px"><div class="name">${escapeHtml(r.name||'Recording')}</div><div class="muted" style="font-size:.8rem">${new Date(r.createdAt).toLocaleString()} · ${MicKit.formatDuration(r.duration||0)}</div><audio controls preload="metadata" src="${r.url||''}" style="width:100%;margin-top:.25rem"></audio></div><div style="display:flex;gap:.35rem"><button class="btn btn-outline btn-sm" data-dl="${r.id}">⬇</button><button class="btn btn-danger btn-sm" data-rm="${r.id}">🗑</button></div></div>`).join('');
+        list.querySelectorAll('[data-dl]').forEach(b=> b.addEventListener('click', async ()=>{ const all=await MicKit.listRecordings(qid); const rec=all.find(x=>x.id===b.dataset.dl); if(rec) MicKit.downloadRecording(rec); }));
+        list.querySelectorAll('[data-rm]').forEach(b=> b.addEventListener('click', async ()=>{ await MicKit.deleteRecording(b.dataset.rm); loadRecordings(qid); }));
+      }
+
+      function saveCurrentAnswer(){
+        if(!activeQid) return;
+        const s = App.ensureState();
+        if(!s.sections.speaking.answers) s.sections.speaking.answers = {};
+        s.sections.speaking.answers[activeQid] = document.getElementById('answerInput').value;
+        s.sections.speaking.meta = s.sections.speaking.meta || {};
+        App.setState(s);
+        const hint = document.getElementById('saveHint'); if(hint){ hint.textContent = (I18N.t('auto_saved')||'Saved'); setTimeout(()=>{ if(hint.textContent===(I18N.t('auto_saved')||'Saved')) hint.textContent=''; }, 1500); }
+      }
+
+      async function toggleRecording(){
+        const btn=document.getElementById('micBtn'); const canvas=document.getElementById('waveCanvas'); const status=document.getElementById('recStatus');
+        if(!recRunning){
+          try{
+            recSession = await MicKit.createSession({
+              onWave: (arr)=> MicKit.drawWaveform(canvas, arr),
+              onTime: (t)=> { document.getElementById('recTimer').textContent = MicKit.formatDuration(t); }
+            });
+            recSession.start(); recRunning=true; btn.classList.add('recording'); btn.textContent='■'; status.textContent = I18N.t('recording_now')||'Recording...';
+          }catch(e){ status.textContent = e.message || 'Mic error'; App.toast(e.message || 'Microphone error'); checkEnv(); }
+        } else {
+          try{
+            const res = await recSession.stop(); recRunning=false; recSession=null; btn.classList.remove('recording'); btn.textContent='🎤'; status.textContent = I18N.t('saved')||'Saved'; MicKit.drawIdleWave(canvas);
+            if(res && res.blob){
+              const p=profile(); const name = `${p.firstName||'User'}_${activeQid}_${new Date().toLocaleDateString()}`;
+              await MicKit.saveRecording({ qid: activeQid, name, blob: res.blob, mime: res.mime, duration: res.duration });
+              loadRecordings(activeQid);
+            }
+            document.getElementById('recTimer').textContent='00:00';
+          }catch(e){ recRunning=false; recSession=null; btn.classList.remove('recording'); btn.textContent='🎤'; status.textContent=e.message||'Error'; }
+        }
+      }
+      function stopRecIfAny(){ if(recRunning && recSession){ try{ recSession.cancel(); }catch(e){} recRunning=false; recSession=null; const btn=document.getElementById('micBtn'); if(btn){btn.classList.remove('recording'); btn.textContent='🎤';} MicKit.drawIdleWave(document.getElementById('waveCanvas')); } }
+
+      // Cue card flow
+      function startCueFlow(){
+        if(cueTimer) stopCueTimer();
+        const fn = firstName();
+        const topic = (data.parts[1].cueCard.topic[I18N.getLang()]||data.parts[1].cueCard.topic.en);
+        cueMode='prep'; cueRemaining=60; updateCueBadge(); document.getElementById('cueModeLabel').textContent = I18N.t('preparation')||'Preparation';
+        SpeechKit.speak(typeof script.part2Cue==='function'?script.part2Cue(topic):script.part2Cue, {lang:script.voiceLang, rate:script.rate}).catch(()=>{});
+        cueTimer=setInterval(()=>{
+          cueRemaining--; updateCueBadge();
+          if(cueRemaining<=0){
+            stopCueTimer(); cueMode='speak'; cueRemaining=120; updateCueBadge(); document.getElementById('cueModeLabel').textContent = I18N.t('speaking_time')||'Speaking time';
+            SpeechKit.speak(typeof script.part2Start==='function'?script.part2Start(fn):script.part2Start,{lang:script.voiceLang, rate:script.rate}).catch(()=>{});
+            cueTimer=setInterval(()=>{ cueRemaining--; updateCueBadge(); if(cueRemaining<=0){ stopCueTimer(); cueMode='done'; document.getElementById('cueModeLabel').textContent = '✓'; SpeechKit.speak(typeof script.part2End==='function'?script.part2End(fn):script.part2End,{lang:script.voiceLang, rate:script.rate}).catch(()=>{}); } },1000);
+          }
+        },1000);
+      }
+      function updateCueBadge(){ const b=document.getElementById('cueTimerBadge'); if(b) b.textContent = App.formatTime(cueRemaining); }
+      function stopCueTimer(){ if(cueTimer){ clearInterval(cueTimer); cueTimer=null; } }
+
+      async function runFlow(){
+        flowAbort=false; flowRunning=true;
+        const part = data.parts[currentPart]; const lang=I18N.getLang(); const fn = firstName();
+        if(part.id===1){
+          await SpeechKit.speak(typeof script.part1Intro==='function'?script.part1Intro(fn):script.part1Intro, {lang:script.voiceLang, rate:script.rate}); if(flowAbort) return;
+          await SpeechKit.speak(typeof script.part1Confirm==='function'?script.part1Confirm(fullName()):script.part1Confirm, {lang:script.voiceLang, rate:script.rate}); if(flowAbort) return;
+          for(const q of part.questions){ if(flowAbort) return; activeQid=q.id; updateAnswerPanel(part); renderQSelector(part, getPartQuestionIds(part)); await SpeechKit.speak(q.text[lang]||q.text.en,{lang:script.voiceLang, rate:script.rate}); await waitMs(1500); }
+        } else if(part.id===2){
+          activeQid='S_CUE'; updateAnswerPanel(part); startCueFlow();
+        } else if(part.id===3){
+          await SpeechKit.speak(typeof script.part3Intro==='function'?script.part3Intro(fn):script.part3Intro,{lang:script.voiceLang, rate:script.rate}); if(flowAbort) return;
+          for(const q of part.questions){ if(flowAbort) return; activeQid=q.id; updateAnswerPanel(part); renderQSelector(part, getPartQuestionIds(part)); await SpeechKit.speak(q.text[lang]||q.text.en,{lang:script.voiceLang, rate:script.rate}); await waitMs(1500); }
+          if(!flowAbort) await SpeechKit.speak(typeof script.part3End==='function'?script.part3End(fn):script.part3End,{lang:script.voiceLang, rate:script.rate});
+        }
+        flowRunning=false;
+      }
+      function waitMs(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+      function bindGlobal(){
+        document.getElementById('micBtn').addEventListener('click', toggleRecording);
+        document.getElementById('answerInput').addEventListener('input', ()=>{ saveCurrentAnswer(); });
+        document.getElementById('saveAnswerBtn').addEventListener('click', ()=>{ saveCurrentAnswer(); addUserNote((document.getElementById('answerInput').value||'').slice(0,300)); App.toast(I18N.t('saved')||'Saved'); });
+        document.getElementById('startCueBtn').addEventListener('click', startCueFlow);
+        document.getElementById('startFlowBtn').addEventListener('click', runFlow);
+        document.getElementById('stopVoiceBtn').addEventListener('click', ()=>{ flowAbort=true; SpeechKit.stop(); });
+        document.getElementById('gradeSpeakingBtn').addEventListener('click', gradeSpeakingAI);
+        document.getElementById('prevPart').addEventListener('click', ()=>{ if(currentPart>0) switchPart(currentPart-1); });
+        document.getElementById('nextPart').addEventListener('click', ()=>{ saveCurrentAnswer(); if(currentPart < data.parts.length-1) switchPart(currentPart+1); else completeSection(false); });
+        document.getElementById('finishBtn').addEventListener('click', ()=>{ saveCurrentAnswer(); App.showFinishModal(()=>finishExam()); });
+      }
+
+      async function gradeSpeakingAI(){
+        saveCurrentAnswer();
+        const btn = document.getElementById('gradeSpeakingBtn');
+        const status = document.getElementById('speakingAiStatus');
+        btn.disabled = true; status.textContent = I18N.t('ai_grading') || 'AI baholamoqda...';
+        await new Promise(r=>setTimeout(r, 450));
+        const s = App.ensureState();
+        const result = AIGrader.gradeSpeaking(s.sections.speaking.answers || {}, data.parts);
+        result.gradedAt = Date.now();
+        s.sections.speaking.meta = s.sections.speaking.meta || {};
+        s.sections.speaking.meta.ai = result;
+        s.sections.speaking.meta.self = result.criteria; // compatibility
+        s.sections.speaking.band = Score.speakingBand(result.criteria);
+        App.setState(s);
+        btn.disabled = false;
+        status.textContent = (I18N.t('ai_graded_at')||'Baholandi: ') + new Date(result.gradedAt).toLocaleTimeString();
+        renderSpeakingAI();
+        App.toast(I18N.t('ai_grade_done') || 'AI baholash tayyor');
+      }
+      function renderSpeakingAI(){
+        const s = App.ensureState(); const lang=I18N.getLang();
+        const ai = (s.sections.speaking.meta||{}).ai;
+        const critEl = document.getElementById('speakingAiCriteria');
+        const fbEl = document.getElementById('speakingAiFeedback');
+        const status = document.getElementById('speakingAiStatus');
+        if(!ai){
+          critEl.innerHTML = data.criteria.map(c=>`<div class="ai-crit"><div class="k">${escapeHtml(c[lang]||c.en)}</div><div class="v">—</div></div>`).join('');
+          fbEl.innerHTML = `<li class="muted">${escapeHtml(I18N.t('ai_not_graded')||'Hali baholanmagan. Tugmani bosing.')}</li>`;
+          status.textContent = '';
+          return;
+        }
+        critEl.innerHTML = data.criteria.map(c=>`<div class="ai-crit"><div class="k">${escapeHtml(c[lang]||c.en)}</div><div class="v">${Number((ai.criteria||{})[c.key]||0).toFixed(1)}</div></div>`).join('');
+        fbEl.innerHTML = (ai.feedback||[]).map(f=>`<li>${escapeHtml((f&&(f[lang]||f.en))||'')}</li>`).join('');
+        status.textContent = (I18N.t('ai_graded_at')||'Baholandi: ') + new Date(ai.gradedAt||Date.now()).toLocaleTimeString();
+      }
+
+      function computeAndSave(){
+        saveCurrentAnswer();
+        const s=App.ensureState();
+        let ai = (s.sections.speaking.meta||{}).ai;
+        if(!ai){
+          ai = AIGrader.gradeSpeaking(s.sections.speaking.answers || {}, data.parts);
+          ai.gradedAt = Date.now();
+          s.sections.speaking.meta = { ...(s.sections.speaking.meta||{}), ai, self: ai.criteria };
+        }
+        const band = Score.speakingBand(ai.criteria||{});
+        s.sections.speaking.band = band; s.sections.speaking.status='completed'; App.setState(s);
+        renderSpeakingAI();
+      }
+      function completeSection(){ sectionTimer&&sectionTimer.stop(); stopCueTimer(); stopRecIfAny(); SpeechKit.stop(); computeAndSave(); App.navigateWithTransition('result.html'); }
+      function finishExam(){ sectionTimer&&sectionTimer.stop(); stopCueTimer(); stopRecIfAny(); SpeechKit.stop(); computeAndSave(); App.navigateWithTransition('result.html'); }
+
+      function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    })();
+  </script>
+</body>
+</html>

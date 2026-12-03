@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review — IELTS.DEMO-EXAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <style>
+    .tabs { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+    .tab { padding:.55rem 1rem; border:1px solid var(--border); border-radius:999px; background:var(--bg-alt); cursor:pointer; font-weight:600; color:var(--text-muted); }
+    .tab.active { background:rgba(27,107,99,0.1); color:var(--secondary); border-color:rgba(27,107,99,0.3); }
+    .review-q { border:1px solid var(--border); border-radius:12px; padding:1rem; margin-bottom:.75rem; background:var(--bg-alt); }
+    .review-q.correct { border-left:4px solid var(--success); }
+    .review-q.wrong { border-left:4px solid var(--danger); }
+    .review-q .qhead { display:flex; justify-content:space-between; gap:.5rem; align-items:flex-start; margin-bottom:.4rem; }
+    .badge { font-size:.75rem; font-weight:700; padding:.2rem .55rem; border-radius:999px; }
+    .badge.ok { background:rgba(31,169,113,0.15); color:var(--success); }
+    .badge.bad { background:rgba(230,57,70,0.12); color:var(--danger); }
+    .ans-row { margin:.25rem 0; font-size:.95rem; }
+    .ans-row strong { color:var(--text); }
+    .explain { margin-top:.4rem; padding:.5rem .7rem; background:rgba(27,107,99,0.06); border-radius:8px; font-size:.9rem; color:var(--text-muted); }
+    .text-box { white-space:pre-wrap; background:var(--card-solid); border:1px solid var(--border); border-radius:10px; padding:.9rem; margin-top:.4rem; line-height:1.7; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div><div class="bg-pattern"></div>
+  <header class="app-header no-print">
+    <div class="brand"><div class="brand-mark"><img src="img/favicon.svg" alt="IELTS.DEMO-EXAM logo"></div><span data-i18n="analysis">Javoblar tahlili</span></div>
+    <div class="header-actions">
+      <button id="langToggle" class="btn btn-ghost btn-sm"><span class="lang-toggle-label">UZ</span></button>
+      <button id="themeToggle" class="btn btn-ghost btn-icon"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container" style="max-width:1000px;">
+      <div class="card page-transition">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <div>
+            <h1 class="page-title" data-i18n="analysis">Javoblar tahlili</h1>
+            <p class="muted" id="reviewSub"></p>
+          </div>
+          <a href="result.html" class="btn btn-outline" data-i18n="back">Orqaga</a>
+        </div>
+
+        <div class="tabs" id="tabs"></div>
+        <div id="content"></div>
+      </div>
+
+      <div class="section-actions no-print">
+        <a href="menu.html" class="btn btn-outline" data-i18n="home">Bosh sahifa</a>
+        <a href="result.html" class="btn btn-primary" data-i18n="result_title">Natijangiz</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/data/listening.js"></script>
+  <script src="js/data/reading.js"></script>
+  <script src="js/data/writing.js"></script>
+  <script src="js/data/speaking.js"></script>
+  <script>
+    (function(){
+      const sections = ['listening','reading','writing','speaking'];
+      let current = 'listening';
+      document.addEventListener('DOMContentLoaded', ()=>{
+        App.initCommon();
+        const profile = App.getProfile(); const state = App.ensureState();
+        if(profile) document.getElementById('reviewSub').textContent = profile.firstName + ' ' + profile.lastName;
+        renderTabs(); render();
+        window.addEventListener('langchange', ()=>{ renderTabs(); render(); I18N.apply(); });
+      });
+      function renderTabs(){
+        const labels = {listening:I18N.t('listening'), reading:I18N.t('reading'), writing:I18N.t('writing'), speaking:I18N.t('speaking')};
+        document.getElementById('tabs').innerHTML = sections.map(k=>`<button class="tab ${k===current?'active':''}" data-k="${k}">${labels[k]}</button>`).join('');
+        document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=>{ current=b.dataset.k; renderTabs(); render(); }));
+      }
+      function render(){
+        const lang = I18N.getLang(); const state = App.ensureState();
+        const wrap = document.getElementById('content');
+        if(current==='listening') wrap.innerHTML = renderObjective(window.LISTENING_DATA, state.sections.listening, lang);
+        else if(current==='reading') wrap.innerHTML = renderObjective(window.READING_DATA, state.sections.reading, lang);
+        else if(current==='writing') wrap.innerHTML = renderWriting(state.sections.writing, lang);
+        else wrap.innerHTML = renderSpeaking(state.sections.speaking, lang);
+      }
+      function renderObjective(data, secState, lang){
+        const answers = secState.answers || {};
+        let correctCount = 0;
+        const html = data.questions.map(q=>{
+          const user = answers[q.id];
+          const ok = Score.isCorrect(user, q); if(ok) correctCount++;
+          const qtext = (q.text && (q.text[lang]||q.text.en)) || q.text || '';
+          const correctAns = Array.isArray(q.answer)? q.answer.join(' / ') : q.answer;
+          const userDisp = (user===undefined||user===null||user==='') ? `<em>${I18N.t('unanswered')}</em>` : escapeHtml(String(user));
+          const explain = q.explain ? `<div class="explain"><strong>${I18N.t('explanation')}:</strong> ${escapeHtml(q.explain[lang]||q.explain.en||'')}</div>` : '';
+          let opts = '';
+          if(q.options){
+            opts = `<div class="muted" style="margin:.25rem 0;font-size:.9rem">${q.options.map(o=>escapeHtml(o)).join(' · ')}</div>`;
+          }
+          return `<div class="review-q ${ok?'correct':'wrong'}">
+            <div class="qhead"><div><strong>${q.num}.</strong> ${escapeHtml(qtext)}</div><span class="badge ${ok?'ok':'bad'}">${ok?I18N.t('correct'):I18N.t('wrong')}</span></div>
+            ${opts}
+            <div class="ans-row"><strong>${I18N.t('your_answer')}:</strong> ${userDisp}</div>
+            <div class="ans-row"><strong>${I18N.t('correct_answer')}:</strong> ${escapeHtml(String(correctAns))}</div>
+            ${explain}
+          </div>`;
+        }).join('');
+        const summary = `<div class="stat-grid" style="margin-bottom:1rem;"><div class="stat"><div class="val">${correctCount}/${data.total}</div><div class="lbl">${I18N.t('correct')}</div></div><div class="stat"><div class="val">${(secState.band||0).toFixed(1)}</div><div class="lbl">${I18N.t('band')}</div></div><div class="stat"><div class="val">${secState.status==='completed'?I18N.t('completed'):I18N.t('in_progress')}</div><div class="lbl">Status</div></div></div>`;
+        return summary + html;
+      }
+      function renderWriting(sec, lang){
+        const w = window.WRITING_DATA; const ans = sec.answers||{task1:'',task2:''}; const words = sec.words||{task1:0,task2:0};
+        const meta = sec.meta||{task1:{},task2:{}}; const ai = meta.ai||{};
+        function critBlock(taskKey, crits){
+          const res = ai[taskKey] || { criteria: meta[taskKey]||{}, feedback: [] };
+          const m = res.criteria || {};
+          const fb = (res.feedback||[]).map(f=>`<li>${escapeHtml((f&&(f[lang]||f.en))||'')}</li>`).join('');
+          return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.5rem;margin-top:.5rem;">` + crits.map(c=>`<div class="pitem" style="padding:.5rem .7rem;border:1px solid var(--border);border-radius:10px;background:var(--card-solid)"><div class="lbl">${escapeHtml(c[lang]||c.en)}</div><div class="val">${(m[c.key]!==undefined? Number(m[c.key]).toFixed(1):'-')}</div></div>`).join('') + `</div>${fb?`<ul class="muted" style="margin:.6rem 0 0 1.1rem">${fb}</ul>`:''}`;
+        }
+        return `
+          <div class="stat-grid" style="margin-bottom:1rem;"><div class="stat"><div class="val">${(sec.band||0).toFixed(1)}</div><div class="lbl">${I18N.t('band')} (${I18N.t('ai_assess')})</div></div><div class="stat"><div class="val">${(words.task1||0)+(words.task2||0)}</div><div class="lbl">${I18N.t('words')}</div></div></div>
+          <div class="review-q"><div class="qhead"><div><strong>${I18N.t('task1')}</strong></div><span class="tag">${words.task1||0} ${I18N.t('words')}</span></div><p class="muted">${escapeHtml(w.task1.prompt[lang]||w.task1.prompt.en)}</p><div class="text-box">${escapeHtml(ans.task1||'-') || '<em>-</em>'}</div>${critBlock('task1', w.criteria.task1)}</div>
+          <div class="review-q"><div class="qhead"><div><strong>${I18N.t('task2')}</strong></div><span class="tag">${words.task2||0} ${I18N.t('words')}</span></div><p class="muted">${escapeHtml(w.task2.prompt[lang]||w.task2.prompt.en)}</p><div class="text-box">${escapeHtml(ans.task2||'-') || '<em>-</em>'}</div>${critBlock('task2', w.criteria.task2)}</div>
+        `;
+      }
+      function renderSpeaking(sec, lang){
+        const sp = window.SPEAKING_DATA; const ans = sec.answers||{}; const meta = sec.meta||{}; const ai = meta.ai || {};
+        const critVals = ai.criteria || meta.self || {};
+        const fb = (ai.feedback||[]).map(f=>`<li>${escapeHtml((f&&(f[lang]||f.en))||'')}</li>`).join('');
+        const crits = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.5rem;margin: .5rem 0 .5rem;">` + sp.criteria.map(c=>`<div class="pitem" style="padding:.5rem .7rem;border:1px solid var(--border);border-radius:10px;background:var(--card-solid)"><div class="lbl">${escapeHtml(c[lang]||c.en)}</div><div class="val">${(critVals[c.key]!==undefined? Number(critVals[c.key]).toFixed(1):'-')}</div></div>`).join('') + `</div>${fb?`<ul class="muted" style="margin:.25rem 0 1rem 1.1rem">${fb}</ul>`:''}`;
+        let html = `<div class="stat-grid" style="margin-bottom:1rem;"><div class="stat"><div class="val">${(sec.band||0).toFixed(1)}</div><div class="lbl">${I18N.t('band')} (${I18N.t('ai_assess')})</div></div></div>${crits}`;
+        sp.parts.forEach(p=>{
+          html += `<h3 style="margin:1rem 0 .5rem">${escapeHtml(p.title[lang]||p.title.en)}</h3>`;
+          if(p.id===2){
+            html += `<div class="review-q"><div class="question-title">${escapeHtml(p.cueCard.topic[lang]||p.cueCard.topic.en)}</div><ul style="margin:.4rem 0 .6rem 1.2rem;color:var(--text-muted)">${(p.cueCard.bullets[lang]||p.cueCard.bullets.en).map(b=>`<li>${escapeHtml(b)}</li>`).join('')}</ul><div class="ans-row"><strong>${I18N.t('your_answer')}:</strong></div><div class="text-box">${escapeHtml(ans['S_CUE']||'-')}</div></div>`;
+          } else {
+            p.questions.forEach(q=>{
+              html += `<div class="review-q"><div class="question-title">${escapeHtml(q.text[lang]||q.text.en)}</div><div class="ans-row"><strong>${I18N.t('your_answer')}:</strong></div><div class="text-box">${escapeHtml(ans[q.id]||'-')}</div></div>`;
+            });
+          }
+        });
+        html += `<p class="muted" style="margin-top:.75rem;font-size:.9rem">* ${escapeHtml(I18N.t('ai_speaking_desc')||'')}</p>`;
+        return html;
+      }
+      function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    })();
+  </script>
+</body>
+</html>
